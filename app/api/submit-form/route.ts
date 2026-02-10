@@ -37,12 +37,15 @@ export async function POST(request: Request) {
       Status: "New",
     };
 
-    // Send to Google Sheets via Google Apps Script
-    const GOOGLE_SCRIPT_URL = process.env.GOOGLE_SCRIPT_URL;
+    // Send to n8n webhook (which sends to Notion)
+    const N8N_WEBHOOK_URL = process.env.N8N_WEBHOOK_URL;
 
-    if (GOOGLE_SCRIPT_URL) {
+    console.log("N8N_WEBHOOK_URL exists:", !!N8N_WEBHOOK_URL);
+
+    if (N8N_WEBHOOK_URL) {
       try {
-        const response = await fetch(GOOGLE_SCRIPT_URL, {
+        console.log("Sending to n8n webhook...");
+        const response = await fetch(N8N_WEBHOOK_URL, {
           method: "POST",
           headers: {
             "Content-Type": "text/plain",
@@ -52,18 +55,20 @@ export async function POST(request: Request) {
         });
 
         const result = await response.text();
-        console.log("Google Sheets response status:", response.status);
-        console.log("Google Sheets response:", result);
+        console.log("n8n webhook response status:", response.status);
+        console.log("n8n webhook response:", result);
 
         if (response.ok) {
-          console.log("✅ Successfully sent to Google Sheets");
+          console.log("✅ Successfully sent to n8n → Notion");
         } else {
-          console.error("❌ Google Sheets error:", response.status);
+          console.error("❌ n8n webhook error:", response.status, result);
         }
       } catch (error: any) {
-        console.error("Failed to submit to Google Sheets:", error.message);
+        console.error("Failed to submit to n8n webhook:", error.message);
         // Continue anyway - we'll save to local file
       }
+    } else {
+      console.error("❌ N8N_WEBHOOK_URL environment variable is not set!");
     }
 
     // Also save to local JSON file as backup (only in development)
