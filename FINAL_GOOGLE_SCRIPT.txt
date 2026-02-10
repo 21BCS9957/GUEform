@@ -1,0 +1,56 @@
+// COPY THIS EXACT CODE TO YOUR GOOGLE APPS SCRIPT
+// Make sure you're editing the script FROM INSIDE your Google Sheet
+// (Extensions → Apps Script)
+
+function doPost(e) {
+  return handleRequest(e);
+}
+
+function doGet(e) {
+  return handleRequest(e);
+}
+
+function handleRequest(e) {
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    
+    let data = {};
+    
+    // Try to parse JSON from postData
+    if (e && e.postData && e.postData.contents) {
+      try {
+        data = JSON.parse(e.postData.contents);
+      } catch (err) {
+        // If JSON parsing fails, try URL parameters
+        data = e.parameter || {};
+      }
+    } else if (e && e.parameter) {
+      data = e.parameter;
+    }
+    
+    // Add row with data
+    sheet.appendRow([
+      data.Timestamp || new Date().toISOString(),
+      data.Name || "",
+      data.Email || "",
+      data["Employment Type"] || data.EmploymentType || "",
+      data["Reference Video"] || data.ReferenceVideo || "",
+      data.Budget || "",
+      data["Company Website"] || data.CompanyWebsite || "",
+      data["Hiring Timeline"] || data.HiringTimeline || "",
+      data["Commitment Fee"] || data.CommitmentFee || "",
+      data.Status || "New"
+    ]);
+    
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      message: "Data added successfully"
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      error: error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}

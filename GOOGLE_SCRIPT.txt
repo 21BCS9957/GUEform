@@ -1,0 +1,67 @@
+// Copy this EXACT code to your Google Apps Script
+
+function doPost(e) {
+  try {
+    // Get the active spreadsheet
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    
+    // Parse the incoming data
+    let data;
+    try {
+      data = JSON.parse(e.postData.contents);
+    } catch (parseError) {
+      return ContentService.createTextOutput(JSON.stringify({
+        success: false,
+        error: "Invalid JSON: " + parseError.toString()
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    
+    // Add row with data
+    sheet.appendRow([
+      data.Timestamp || new Date().toISOString(),
+      data.Name || "",
+      data.Email || "",
+      data["Employment Type"] || "",
+      data["Reference Video"] || "",
+      data.Budget || "",
+      data["Company Website"] || "",
+      data["Hiring Timeline"] || "",
+      data["Commitment Fee"] || "",
+      data.Status || "New"
+    ]);
+    
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      message: "Data added successfully"
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      error: error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// Test function - you can run this to test
+function testDoPost() {
+  const testData = {
+    postData: {
+      contents: JSON.stringify({
+        Timestamp: new Date().toISOString(),
+        Name: "Test User",
+        Email: "test@example.com",
+        "Employment Type": "Full-time",
+        "Reference Video": "https://youtube.com/test",
+        Budget: "$3000/month",
+        "Company Website": "https://example.com",
+        "Hiring Timeline": "1-2 weeks",
+        "Commitment Fee": "Yes",
+        Status: "New"
+      })
+    }
+  };
+  
+  const result = doPost(testData);
+  Logger.log(result.getContent());
+}
