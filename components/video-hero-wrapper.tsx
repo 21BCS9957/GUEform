@@ -37,7 +37,7 @@ export function VideoHeroWrapper() {
           window.location.href = "https://checkout.dodopayments.com/buy/pdt_0NY8BrmG3q01ZbaNbaKQq?quantity=1";
         } else if (formData.bookSession) {
           // Book session first - redirect to booking
-          window.location.href = "https://checkout.dodopayments.com/buy/pdt_0NY8BrmG3q01ZbaNbaKQq?quantity=1";
+          window.location.href = "https://app.reclaim.ai/m/arsh-growumedia";
         }
       } else {
         alert(
