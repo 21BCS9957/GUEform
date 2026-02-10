@@ -473,7 +473,7 @@ export function VideoHero({
                     value={formData.budget}
                     onChange={handleChange}
                     className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500/50 transition-all"
-                    placeholder="e.g., $3000/month"
+                    placeholder="e.g., $1200/month"
                   />
                   {errors.budget && (
                     <p className="mt-1 text-sm text-red-400">{errors.budget}</p>
