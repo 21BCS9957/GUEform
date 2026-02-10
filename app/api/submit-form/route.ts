@@ -66,29 +66,36 @@ export async function POST(request: Request) {
       }
     }
 
-    // Also save to local JSON file as backup
-    const fs = require("fs");
-    const path = require("path");
-    const dataDir = path.join(process.cwd(), "data");
-    const dataFile = path.join(dataDir, "submissions.json");
+    // Also save to local JSON file as backup (only in development)
+    if (process.env.NODE_ENV === 'development') {
+      try {
+        const fs = require("fs");
+        const path = require("path");
+        const dataDir = path.join(process.cwd(), "data");
+        const dataFile = path.join(dataDir, "submissions.json");
 
-    // Create data directory if it doesn't exist
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
+        // Create data directory if it doesn't exist
+        if (!fs.existsSync(dataDir)) {
+          fs.mkdirSync(dataDir, { recursive: true });
+        }
+
+        // Read existing data
+        let submissions = [];
+        if (fs.existsSync(dataFile)) {
+          const fileContent = fs.readFileSync(dataFile, "utf8");
+          submissions = JSON.parse(fileContent);
+        }
+
+        // Add new submission
+        submissions.push(formData);
+
+        // Write back to file
+        fs.writeFileSync(dataFile, JSON.stringify(submissions, null, 2));
+      } catch (fsError: any) {
+        console.error("Failed to save to local file:", fsError.message);
+        // Don't fail the request if local save fails
+      }
     }
-
-    // Read existing data
-    let submissions = [];
-    if (fs.existsSync(dataFile)) {
-      const fileContent = fs.readFileSync(dataFile, "utf8");
-      submissions = JSON.parse(fileContent);
-    }
-
-    // Add new submission
-    submissions.push(formData);
-
-    // Write back to file
-    fs.writeFileSync(dataFile, JSON.stringify(submissions, null, 2));
 
     return NextResponse.json(
       { success: true, message: "Form submitted successfully" },
